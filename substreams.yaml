@@ -1,0 +1,47 @@
+specVersion: v0.1.0
+package:
+  name: solana_transfer_extractor
+  version: v0.1.0
+  url: https://github.com/username/solana_transfer_extractor-solana-mainnet-beta
+  description: Substreams module for solana_transfer_extractor on Solana Mainnet
+
+imports:
+  solana: https://spkg.io/streamingfast/solana-common-v0.4.0.spkg
+
+protobuf:
+  files:
+    - mydata.proto
+  importPaths:
+    - ./proto
+  excludePaths:
+    - sf/substreams/rpc
+    - sf/substreams/v1
+    - sf/substreams/sink
+    - sf/substreams/index
+    - sf/substreams/index/v1
+    - instructions.proto # sol.instructions.v1 from the v0.2.0 spkg
+    - transactions.proto # sol.transactions.v1 from the v0.2.0 spkg
+    - google
+
+binaries:
+  default:
+    type: wasm/rust-v1
+    file: ./target/wasm32-unknown-unknown/release/substreams.wasm
+
+modules:
+ - name: map_my_data
+   kind: map
+   initialBlock: 385870151 # arbitrary block with some pumpfun data
+   inputs:
+   - map: solana:blocks_without_votes
+   output:
+    type: proto:mydata.v1.Transfers
+  # For performance, you should use a blockFilter whenever possible
+  # see https://substreams.dev/streamingfast/solana-common/latest for details
+  #
+  # blockFilter:
+  #   module: solana:program_ids_without_votes
+  #   query:
+  #     string: program:6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P
+
+network: solana-mainnet-beta
